@@ -1,0 +1,5 @@
+rootProject.name = 'distributed_lru_cache'
+
+include 'common'
+include 'instance'
+include 'gateway'

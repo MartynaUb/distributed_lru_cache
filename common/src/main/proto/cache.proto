@@ -1,0 +1,46 @@
+
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "lt.martyna.common.proto";
+option java_outer_classname = "CacheProto";
+
+package cache;
+
+import "google/protobuf/empty.proto";
+
+service CacheService {
+
+    rpc GetValue (GetValueRequest) returns (GetValueResponse);
+
+    rpc PutValue (PutValueRequest) returns (google.protobuf.Empty);
+
+    rpc DeleteValue (DeleteValueRequest) returns (google.protobuf.Empty);
+
+    rpc GetSize (GetSizeRequest) returns (GetSizeResponse);
+
+}
+
+message GetValueRequest {
+    string key = 1;
+}
+
+message GetValueResponse {
+    string value = 1;
+}
+
+message PutValueRequest {
+    string key = 1;
+    string value = 2;
+}
+
+message DeleteValueRequest {
+    string key = 1;
+}
+
+message GetSizeRequest {
+}
+
+message GetSizeResponse {
+    int32 size = 1;
+}
