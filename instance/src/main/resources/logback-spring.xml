@@ -1,8 +1,9 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <!-- General application logs -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
     <appender name="APP_FILE"
               class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>logs/application.log</file>
@@ -19,7 +20,6 @@
         </encoder>
     </appender>
 
-    <!-- Cache logs -->
     <appender name="CACHE_FILE"
               class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>logs/cache.log</file>
@@ -36,13 +36,11 @@
         </encoder>
     </appender>
 
-    <!-- Dedicated loggers -->
-    <logger name="java/lt/martyna/distributed_lru_cache/service" level="INFO"
+    <logger name="lt.martyna.instance.service" level="INFO"
             additivity="false">
         <appender-ref ref="CACHE_FILE"/>
     </logger>
 
-    <!-- Default logger -->
     <root level="INFO">
         <appender-ref ref="APP_FILE"/>
         <appender-ref ref="CONSOLE"/>

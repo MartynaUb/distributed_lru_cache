@@ -1,14 +1,15 @@
 package lt.martyna.instance.repository;
 
 import lt.martyna.instance.entity.ItemEntity;
-import Item;
+import lt.martyna.common.entity.Item;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
+@ConditionalOnProperty(name = "cache.storage", havingValue = "jpa", matchIfMissing = true)
 public class SpringBasedItemDatabase implements ItemDatabase {
-
     private final ItemRepository itemRepository;
 
     public SpringBasedItemDatabase(ItemRepository itemRepository) {
@@ -22,7 +23,7 @@ public class SpringBasedItemDatabase implements ItemDatabase {
 
     @Override
     public Optional<Item> get(String key) {
-        return itemRepository.findById(key).map(item -> new Item(item.getKey(),item.getValue()));
+        return itemRepository.findById(key).map(item -> new Item(item.getKey(), item.getValue()));
     }
 
     @Override
