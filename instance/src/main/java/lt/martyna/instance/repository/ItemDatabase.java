@@ -1,7 +1,6 @@
 package lt.martyna.instance.repository;
 
-
-import entity.Item;
+import lt.martyna.common.entity.Item;
 
 import java.util.Optional;
 

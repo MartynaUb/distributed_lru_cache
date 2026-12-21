@@ -1,40 +1,17 @@
 plugins {
-    id 'java'
     id 'org.springframework.boot' version '4.0.6'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'lt.martyna'
-version = '0.0.1-SNAPSHOT'
-description = 'distributed_lru_cache_gatewaty'
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(22)
-    }
-}
-
-repositories {
-    mavenCentral()
-}
+description = 'distributed_lru_cache_gateway'
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-h2console'
+    implementation project(':common')
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-logging'
     implementation 'io.micrometer:micrometer-registry-prometheus'
-    implementation 'net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE'
-    implementation project(':common')
+    implementation 'io.grpc:grpc-netty-shaded'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
-    implementation project(':common')
-
-}
-
-tasks.named('test') {
-    useJUnitPlatform()
 }
