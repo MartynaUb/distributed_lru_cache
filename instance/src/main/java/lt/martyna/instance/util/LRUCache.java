@@ -1,12 +1,10 @@
 package lt.martyna.instance.util;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-public class LRUCache<T> implements Cache<T> {
 
+public class LRUCache<T> implements Cache<T> {
     private final int cacheSize;
     private final Map<String, Node<T>> hashMap;
     private final DoublyLinkedList<T> dll;
@@ -14,22 +12,28 @@ public class LRUCache<T> implements Cache<T> {
     private final CacheMetrics cacheMetrics;
 
     public LRUCache(int cacheSize, CacheMetrics cacheMetrics) {
+        if (cacheSize <= 0) {
+            throw new IllegalArgumentException("Cache size must be positive, was " + cacheSize);
+        }
         this.cacheSize = cacheSize;
         this.hashMap = new HashMap<>(cacheSize);
         this.cacheMetrics = cacheMetrics;
         this.dll = new DoublyLinkedList<>();
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Override
     public synchronized void put(String key, T item) {
-        if (!hashMap.containsKey(key)) {
-            checkCapacityAndDelete();
-            Node<T> newNode = new Node<>(key, item);
-            dll.addToHead(newNode);
-            hashMap.put(key, newNode);
+        Node<T> node = hashMap.get(key);
+        if (node != null) {
+            node.setData(item);
+            dll.moveToHead(node);
+        } else {
+            evictIfFull();
+            node = new Node<>(key, item);
+            dll.addToHead(node);
+            hashMap.put(key, node);
         }
-        dll.moveToHead(hashMap.get(key));
-        cacheMetrics.getItems().set(dll.size());
+        cacheMetrics.setItems(dll.size());
     }
 
     @Override
@@ -45,26 +49,23 @@ public class LRUCache<T> implements Cache<T> {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public synchronized void delete(String key) {
-        Node<T> node = hashMap.get(key);
+        Node<T> node = hashMap.remove(key);
         if (node != null) {
             dll.removeNode(node);
-            hashMap.remove(key);
-        }
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public synchronized void checkCapacityAndDelete() {
-        if (dll.size() >= cacheSize) {
-            String tailKey = dll.getTail().getKey();
-            hashMap.remove(tailKey);
-            dll.removeTail();
+            cacheMetrics.setItems(dll.size());
         }
     }
 
     @Override
     public synchronized Integer getSize() {
         return dll.size();
+    }
+
+    private void evictIfFull() {
+        if (dll.size() >= cacheSize) {
+            hashMap.remove(dll.getTail().getKey());
+            dll.removeTail();
+        }
     }
 }

@@ -1,12 +1,11 @@
 package lt.martyna.instance.util;
 
 public class Node<T> {
+    private final String key;
+    private T data;
 
-    String key;
-    T data;
-
-    public Node<T> prev;
-    public Node<T> next;
+    Node<T> prev;
+    Node<T> next;
 
     public Node(String key, T data) {
         this.key = key;
@@ -17,8 +16,11 @@ public class Node<T> {
         return data;
     }
 
+    public void setData(T data) {
+        this.data = data;
+    }
+
     public String getKey() {
         return key;
     }
 }
-

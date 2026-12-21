@@ -1,19 +1,19 @@
 package lt.martyna.instance.util;
 
 public class DoublyLinkedList<T> {
-
     private Node<T> head;
     private Node<T> tail;
     private int size;
 
-    public void addToHead(Node<T> newNode) {
+    public void addToHead(Node<T> node) {
+        node.prev = null;
+        node.next = head;
         if (head == null) {
-            head = tail = newNode;
+            tail = node;
         } else {
-            newNode.next = head;
-            head.prev = newNode;
-            head = newNode;
+            head.prev = node;
         }
+        head = node;
         size++;
     }
 
@@ -21,46 +21,37 @@ public class DoublyLinkedList<T> {
         if (tail == null) {
             throw new IllegalStateException("List is empty");
         }
-
-        if (head == tail) {
-            head = tail = null;
-        } else {
-            tail = tail.prev;
-            tail.next = null;
-        }
-        size--;
+        removeNode(tail);
     }
 
     public void moveToHead(Node<T> node) {
         if (node != head) {
-            if (node == tail) {
-                node.prev = tail;
-            } else {
-                node.prev.next = node.next;
-                node.next.prev = node.prev;
-                head = node;
-            }
+            removeNode(node);
+            addToHead(node);
         }
     }
 
-    public synchronized void removeNode(Node<T> node) {
-        if (node == head) {
+    public void removeNode(Node<T> node) {
+        if (node.prev == null) {
             head = node.next;
-        } else if (node == tail) {
-            node.prev = tail;
         } else {
             node.prev.next = node.next;
-            node.next.prev = node.prev;
-            head = node;
         }
+        if (node.next == null) {
+            tail = node.prev;
+        } else {
+            node.next.prev = node.prev;
+        }
+        node.prev = null;
+        node.next = null;
+        size--;
     }
 
-    public synchronized int size() {
+    public int size() {
         return size;
     }
 
-    public synchronized Node<T> getTail() {
+    public Node<T> getTail() {
         return tail;
     }
 }
-
