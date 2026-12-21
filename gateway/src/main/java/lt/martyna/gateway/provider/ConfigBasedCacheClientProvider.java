@@ -2,27 +2,28 @@ package lt.martyna.gateway.provider;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import jakarta.annotation.PreDestroy;
 import lt.martyna.common.proto.CacheServiceGrpc;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 
 @Component
 public class ConfigBasedCacheClientProvider implements CacheClientProvider {
-
-    private final Map<String, CacheServiceGrpc.CacheServiceBlockingStub> clients =
-            new ConcurrentHashMap<>();
+    private final List<ManagedChannel> channels = new ArrayList<>();
+    private final List<CacheServiceGrpc.CacheServiceBlockingStub> clients;
 
     public ConfigBasedCacheClientProvider(@Value("${cache.instance.addresses}") List<String> addresses) {
+        if (addresses.isEmpty()) {
+            throw new IllegalArgumentException("cache.instance.addresses must not be empty");
+        }
+        var stubs = new ArrayList<CacheServiceGrpc.CacheServiceBlockingStub>();
         for (String address : addresses) {
-
-            String[] parts = address.split(":");
+            String[] parts = address.trim().split(":");
             if (parts.length != 2) {
-                throw new IllegalArgumentException(STR."Invalid cache instance address: \{address}");
+                throw new IllegalArgumentException("Invalid cache instance address: " + address);
             }
 
             String host = parts[0];
@@ -33,15 +34,19 @@ public class ConfigBasedCacheClientProvider implements CacheClientProvider {
                     .usePlaintext()
                     .build();
 
-            CacheServiceGrpc.CacheServiceBlockingStub client =
-                    CacheServiceGrpc.newBlockingStub(channel);
-
-            clients.put(address, client);
+            channels.add(channel);
+            stubs.add(CacheServiceGrpc.newBlockingStub(channel));
         }
+        this.clients = List.copyOf(stubs);
     }
 
     @Override
     public List<CacheServiceGrpc.CacheServiceBlockingStub> getClients() {
-        return clients.values().stream().toList();
+        return clients;
+    }
+
+    @PreDestroy
+    public void shutdown() {
+        channels.forEach(ManagedChannel::shutdown);
     }
 }

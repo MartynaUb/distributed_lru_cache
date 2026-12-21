@@ -5,5 +5,5 @@ import lt.martyna.common.proto.CacheServiceGrpc;
 import java.util.List;
 
 public interface CacheClientPicker {
-    CacheServiceGrpc.CacheServiceBlockingStub pickInstance (List<CacheServiceGrpc.CacheServiceBlockingStub> clients, String key);
+    CacheServiceGrpc.CacheServiceBlockingStub pickInstance(List<CacheServiceGrpc.CacheServiceBlockingStub> clients, String key);
 }
